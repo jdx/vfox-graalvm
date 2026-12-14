@@ -48,5 +48,12 @@ util.post_install(tmp .. "/installs/21.0.2")
 assert(read("installs/sentinel") == "original", "wrote outside the install directory")
 assert(read("installs/21.0.2/profile") == "replaced")
 
+-- A home reached through a link that leads out of the install directory stays where it is
+sh("rm -rf installs && mkdir -p installs/21.0.2 installs/other/Home/bin")
+sh("touch installs/other/Home/bin/java && chmod +x installs/other/Home/bin/java")
+sh("ln -s ../other installs/21.0.2/Contents")
+assert(not pcall(util.post_install, tmp .. "/installs/21.0.2"), "a home outside was promoted")
+sh("test -x installs/other/Home/bin/java")
+
 os.execute("rm -rf '" .. tmp .. "'")
 print("ok")

@@ -208,6 +208,14 @@ local function promote(root, dir)
   local parent, name = root:match("^(.*)/([^/]+)/*$")
   local staging = parent .. "/." .. name .. ".promote"
   run("test ! -L " .. shell_quote(dir))
+  -- a link higher up, such as `Contents`, must not make this a directory from elsewhere
+  run(
+    'case "$(cd '
+      .. shell_quote(dir)
+      .. ' && pwd -P)" in "$(cd '
+      .. shell_quote(root)
+      .. ' && pwd -P)"/*) ;; *) exit 1 ;; esac'
+  )
   run("rm -rf " .. shell_quote(staging))
   run("mv " .. shell_quote(dir) .. " " .. shell_quote(staging))
   run("rm -rf " .. shell_quote(root))
