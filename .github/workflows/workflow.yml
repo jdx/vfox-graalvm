@@ -35,6 +35,10 @@ jobs:
         with:
           cache: false
 
+      - name: Test PostInstall
+        if: runner.os != 'Windows'
+        run: mise x lua@5.4 -- lua tests/post_install.lua
+
       - name: Setup plugin
         shell: bash
         run: |
