@@ -35,19 +35,12 @@ jobs:
         with:
           cache: false
 
-      - name: Setup plugin (Unix)
-        if: runner.os != 'Windows'
+      - name: Setup plugin
+        shell: bash
         run: |
-          mkdir -p ~/.local/share/mise/plugins
-          ln -s $PWD ~/.local/share/mise/plugins/graalvm
-
-      - name: Setup plugin (Windows)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        run: |
-          $pluginDir = "$env:LOCALAPPDATA\mise\plugins"
-          New-Item -ItemType Directory -Force -Path $pluginDir
-          New-Item -ItemType Junction -Path "$pluginDir\graalvm" -Target $PWD
+          mise plugins link --force graalvm "$GITHUB_WORKSPACE"
+          # without the link mise falls back to the published plugin, and the tests would not cover this checkout
+          test "$(mise tool graalvm --backend)" = vfox:graalvm
 
       - name: Validate mise ls-remote works
         shell: bash
